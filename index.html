@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uma Surpresa Para Você</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1b365d 0%, #0b192c 55%, #050c16 100%);
+      color: #f1f5f9;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .texto-container {
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    #texto-digitado {
+      font-size: 1.8rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      text-shadow: 0 2px 12px rgba(192, 192, 192, 0.2);
+      border-right: 3px solid #cbd5e1;
+      padding-right: 6px;
+      animation: piscarCursor 0.7s infinite;
+    }
+
+    @keyframes piscarCursor {
+      0%, 100% { border-color: #e2e8f0; }
+      50% { border-color: transparent; }
+    }
+
+    .area-presente {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s;
+    }
+
+    .area-presente:active {
+      transform: scale(0.95);
+    }
+
+    .caixa-presente {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin-top: 20px;
+    }
+
+    .base {
+      position: absolute;
+      bottom: 0;
+      width: 140px;
+      height: 105px;
+      background: linear-gradient(145deg, #16325b, #0c1d38);
+      border: 1px solid rgba(226, 232, 240, 0.22);
+      border-radius: 0 0 10px 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      z-index: 2;
+    }
+
+    .base::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 100%;
+      background: linear-gradient(180deg, #f8fafc, #cbd5e1 55%, #94a3b8);
+      box-shadow: 0 0 10px rgba(226, 232, 240, 0.25);
+    }
+
+    .tampa {
+      position: absolute;
+      top: 15px;
+      left: -8px;
+      width: 156px;
+      height: 32px;
+      background: linear-gradient(145deg, #1e4278, #102647);
+      border: 1px solid rgba(226, 232, 240, 0.3);
+      border-radius: 6px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      z-index: 3;
+      transition: transform 0.8s ease, opacity 0.8s ease;
+    }
+
+    .tampa::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 100%;
+      background: linear-gradient(180deg, #f8fafc, #cbd5e1 55%, #94a3b8);
+    }
+
+    .laco {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 24px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .laco::before, .laco::after {
+      content: '';
+      width: 28px;
+      height: 24px;
+      border: 6px solid #e2e8f0;
+      border-radius: 50% 50% 0 50%;
+      transform: rotate(-15deg);
+      box-shadow: 0 2px 8px rgba(255, 255, 255, 0.2);
+    }
+
+    .laco::after {
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(15deg);
+    }
+
+    .instrucao {
+      margin-top: 25px;
+      font-size: 1.1rem;
+      color: #e2e8f0;
+      letter-spacing: 0.6px;
+      animation: pulsar 1.5s infinite;
+    }
+
+    @keyframes pulsar {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.06); opacity: 0.75; }
+    }
+
+    .tremor {
+      animation: tremer 0.4s ease;
+    }
+
+    @keyframes tremer {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+      75% { transform: rotate(-4deg); }
+    }
+
+    .aberto .tampa {
+      transform: translateY(-90px) rotate(-25deg);
+      opacity: 0;
+    }
+
+    .cartinha-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 12, 22, 0.82);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      z-index: 10;
+      padding: 20px;
+    }
+
+    .cartinha-overlay.visivel {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cartinha {
+      background: linear-gradient(160deg, #ffffff, #eef2f6);
+      color: #0f2342;
+      max-width: 440px;
+      width: 100%;
+      padding: 35px 28px;
+      border-radius: 16px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+      border: 3px solid #cbd5e1;
+      transform: scale(0.3) translateY(150px);
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+    }
+
+    .cartinha-overlay.visivel .cartinha {
+      transform: scale(1) translateY(0);
+    }
+
+    .cartinha p {
+      font-size: 1.2rem;
+      line-height: 1.65;
+      font-weight: 500;
+    }
+
+    .confete {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      z-index: 20;
+      animation: cair linear forwards;
+    }
+
+    @keyframes cair {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="texto-container">
+    <span id="texto-digitado"></span>
+  </div>
+
+  <div class="area-presente" id="area-presente">
+    <div class="caixa-presente" id="caixa-presente">
+      <div class="tampa">
+        <div class="laco"></div>
+      </div>
+      <div class="base"></div>
+    </div>
+    <p class="instrucao" id="texto-clique">clique para abrir</p>
+  </div>
+
+  <div class="cartinha-overlay" id="cartinha-overlay">
+    <div class="cartinha">
+      <p>feliz aniversário, muito parabéns e anos de vida, você é uma pessoa incrível e que seu dia seja mais ainda, que esse novo ciclo venha cheio de coisas boas, conquistas e momentos leves, lhe desejo tudo de bom 😄</p>
+    </div>
+  </div>
+
+  <script>
+    const frases = [
+      "hoje é seu aniversário não é ?",
+      "eu fiz uma surpresa pra você...",
+      "espero que goste...",
+      "aqui está"
+    ];
+
+    const elementoTexto = document.getElementById("texto-digitado");
+    const areaPresente = document.getElementById("area-presente");
+    const caixaPresente = document.getElementById("caixa-presente");
+    const textoClique = document.getElementById("texto-clique");
+    const cartinhaOverlay = document.getElementById("cartinha-overlay");
+
+    let indiceFrase = 0;
+    let indiceLetra = 0;
+    let cliques = 0;
+
+    function escreverTexto() {
+      const fraseAtual = frases[indiceFrase];
+
+      if (indiceLetra < fraseAtual.length) {
+        elementoTexto.textContent += fraseAtual.charAt(indiceLetra);
+        indiceLetra++;
+        setTimeout(escreverTexto, 85);
+      } else {
+        if (indiceFrase < frases.length - 1) {
+          setTimeout(apagarTexto, 1500);
+        } else {
+          elementoTexto.style.borderRight = "none";
+          setTimeout(() => {
+            areaPresente.style.display = "flex";
+          }, 500);
+        }
+      }
+    }
+
+    function apagarTexto() {
+      const textoAtual = elementoTexto.textContent;
+
+      if (textoAtual.length > 0) {
+        elementoTexto.textContent = textoAtual.slice(0, -1);
+        setTimeout(apagarTexto, 45);
+      } else {
+        indiceFrase++;
+        indiceLetra = 0;
+        setTimeout(escreverTexto, 400);
+      }
+    }
+
+    areaPresente.addEventListener("click", () => {
+      cliques++;
+
+      if (cliques === 1) {
+        caixaPresente.classList.add("tremor");
+        textoClique.textContent = "clique novamente";
+        setTimeout(() => {
+          caixaPresente.classList.remove("tremor");
+        }, 400);
+      } else if (cliques === 2) {
+        caixaPresente.classList.add("aberto");
+        textoClique.style.visibility = "hidden";
+        soltarConfetes();
+
+        setTimeout(() => {
+          cartinhaOverlay.classList.add("visivel");
+        }, 650);
+      }
+    });
+
+    function soltarConfetes() {
+      const cores = ["#1e4278", "#2b5b9e", "#f8fafc", "#cbd5e1", "#94a3b8"];
+      for (let i = 0; i < 60; i++) {
+        const confete = document.createElement("div");
+        confete.classList.add("confete");
+        confete.style.left = Math.random() * 100 + "vw";
+        confete.style.backgroundColor = cores[Math.floor(Math.random() * cores.length)];
+        confete.style.animationDuration = (Math.random() * 2 + 2) + "s";
+        document.body.appendChild(confete);
+
+        setTimeout(() => confete.remove(), 4000);
+      }
+    }
+
+    window.onload = () => {
+      setTimeout(escreverTexto, 600);
+    };
+  </script>
+</body>
+</html>
